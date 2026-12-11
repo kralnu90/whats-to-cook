@@ -1,6 +1,6 @@
 # NOTES: What's For Dinner? (handover)
 
-Live: https://kralnu90.github.io/whats-to-cook/ (GitHub Pages, `main`, root)
+Live: https://kralnugames.com/whats-to-cook/ (GitHub Pages, `main`, root; served on the kralnugames.com custom domain, the kralnu90.github.io address redirects here)
 Current version: **v0.2.0**
 
 ## What it is
@@ -34,11 +34,11 @@ deliberately **not** credited in this one.
 - The recipe URL formats were checked against how other public projects use them, **not** by loading the live sites
   (the build sandbox can't reach them). Tap each link on a real phone to confirm. Tesco is the most likely to need a tweak
   (one project used `search-field=` instead of `search=`).
-- The live Pages site couldn't be loaded from the build sandbox either; GitHub reported the deploy succeeded, and the
-  same files were tested locally under a `/whats-to-cook/` path.
+- Live site checked 2026-12-11: every file serves 200 and matches the repo; full browser test suite passed on the live URL.
 - Release checklist step "post a news update on the hub" not done: the hub repo isn't in this session.
 - Fill in the friend's name (search for `[FRIEND'S NAME]`).
 
 ## Session log
 - 2026-12-11: v0.1.0 MVP built and pushed. v0.2.0 brought it up to the Kralnu Standard (Settings, More panel, What's New,
   Credits, Review, Support, Install, update banner, version.json, saving, NOTES.md) and added the live link to the README.
+  Live link moved to kralnugames.com (custom domain) and the live site tested.

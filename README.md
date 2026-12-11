@@ -1,6 +1,6 @@
 # What's For Dinner?
 
-**▶ Open the app: https://kralnu90.github.io/whats-to-cook/**
+**▶ Open the app: https://kralnugames.com/whats-to-cook/**
 
 Pick the main things in your fridge, tap one button, and get recipe searches on BBC Good Food, Allrecipes, Jamie Oliver and Tesco Real Food. Short of something? One tap finds your nearest supermarket.
 

@@ -36,7 +36,6 @@ Credits panel and README carry both. Use the alias "kralnu" here, not Kris's nam
   (the build sandbox can't reach them). Tap each link on a real phone to confirm. Tesco is the most likely to need a tweak
   (one project used `search-field=` instead of `search=`).
 - Live site checked 2026-12-11: every file serves 200 and matches the repo; full browser test suite passed on the live URL.
-- Release checklist step "post a news update on the hub" not done: the hub repo isn't in this session.
 
 ## Session log
 - 2026-12-11: v0.1.0 MVP built and pushed. v0.2.0 brought it up to the Kralnu Standard (Settings, More panel, What's New,
@@ -45,3 +44,5 @@ Credits panel and README carry both. Use the alias "kralnu" here, not Kris's nam
 - 2026-12-11: v0.2.1 filled in the credits: Deepercuts (idea) and kralnu (design and testing).
 - 2026-12-11: v0.3.0 added "Type my own" to each dropdown and 3 extra manual ingredient boxes. Query drops blanks and
   repeated words (case-insensitive), tidies spaces; each box is capped at 40 characters.
+- 2026-12-11: hub updated: new Apps section at kralnugames.com/apps/ with this app's card, an Apps door and quick tile on
+  the home page, and an announcement news post. News posts use the game name "What's For Dinner?" (CSS class `wfd`).

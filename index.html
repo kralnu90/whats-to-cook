@@ -371,7 +371,7 @@
       <h3>v0.4.0</h3>
       <ul>
         <li>Snap your fridge: take or choose a photo and the app suggests ingredients it can see. Tap to add them.</li>
-        <li>It all happens on your phone: the photo is never uploaded. The food spotter is a one-off 41&nbsp;MB download, then works offline.</li>
+        <li>It all happens on your phone: the photo is never uploaded. The food spotter is a one-off download of about 26&nbsp;MB, then works offline.</li>
         <li>Settings: remove the food spotter to free up space.</li>
       </ul>
       <h3>v0.3.0</h3>
@@ -450,7 +450,7 @@
 
 <dialog id="confirm-spotter">
   <h2>Download the food spotter?</h2>
-  <p>It's a one-off download of about 41&nbsp;MB, so Wi-Fi is best. After that it works offline. Your photos never leave your phone.</p>
+  <p>It's a one-off download of about 26&nbsp;MB (it takes up about 41&nbsp;MB on your phone), so Wi-Fi is best. After that it works offline. Your photos never leave your phone.</p>
   <div class="row">
     <button type="button" class="btn secondary" id="spotter-no">Not now</button>
     <button type="button" class="btn" id="spotter-yes">Download</button>
@@ -677,7 +677,7 @@
   function refreshSpotterSettings() {
     spotterCached().then(function (yes) {
       $('spotter-info').textContent = yes
-        ? 'Downloaded (about 41 MB). It works offline and your photos never leave your phone.'
+        ? 'Downloaded (uses about 41 MB of space). It works offline and your photos never leave your phone.'
         : 'Not downloaded. It downloads the first time you snap your fridge.';
       $('spotter-remove').hidden = !yes;
     });
@@ -852,7 +852,7 @@
     var bar = $('spot-progress');
     spotterCached().then(function (cached) {
       bar.hidden = cached; bar.value = 0;
-      setStatus(cached ? 'Getting ready…' : 'Downloading the food spotter…', cached ? '' : 'One-off, about 41 MB. Keep this page open.');
+      setStatus(cached ? 'Getting ready…' : 'Downloading the food spotter…', cached ? '' : 'One-off, about 26 MB. Keep this page open.');
       return Promise.all([loadSpotter(), decode(file)]);
     }).then(function (x) {
       bar.hidden = true;

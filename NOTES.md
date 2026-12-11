@@ -29,7 +29,7 @@ Credits panel and README carry both. Use the alias "kralnu" here, not Kris's nam
 ## Food spotter (photo suggestions)
 - All on-device. See `ml/README.md` for files, licences, how the model was made, and accuracy.
 - Model: TinyCLIP-ViT-40M/32 LAION (Microsoft, MIT), vision half only, 4-bit/8-bit compressed to 26 MB. Runtime: ONNX Runtime
-  Web 1.31.1 (MIT), 14.8 MB wasm. First use downloads about 41 MB after a confirm dialog; stored in Cache Storage `wfd-ml-1`
+  Web 1.31.1 (MIT), 14.8 MB wasm. First use downloads about 26 MB (GitHub Pages gzips it; 41 MB once stored) after a confirm dialog; stored in Cache Storage `wfd-ml-1`
   (kept by Get Latest Version and by the SW; removable in Settings). Bump `ML.cache` in index.html if the model changes.
 - Pipeline: up to 3 square crops along the photo's long side -> image embeddings in `ml/worker.js` -> cosine vs 64 pre-computed
   label embeddings (`ml/text.bin`, 50 ingredients + 14 decoys) -> softmax x50 -> best per label across crops -> chips for labels

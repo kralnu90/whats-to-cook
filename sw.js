@@ -1,5 +1,5 @@
 // Bump VERSION to push an update to installed copies.
-const VERSION = 'v0.1.0';
+const VERSION = 'v0.2.0';
 const CACHE = 'wfd-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -18,7 +18,10 @@ self.addEventListener('activate', (e) => {
 // Same-origin only: network first so updates show, cache when offline.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // version.json is how the app spots updates: never cache it.
+  if (url.pathname.endsWith('/version.json')) return;
   e.respondWith(
     fetch(req)
       .then((res) => {

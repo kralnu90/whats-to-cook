@@ -7,118 +7,163 @@
   <meta name="description" content="Pick what's in the fridge, find a dinner.">
   <meta name="theme-color" content="#1c1b1a" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dinner">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #faf7f2;
-      --card: #ffffff;
-      --text: #1f1d1a;
-      --muted: #6b655c;
-      --line: #ddd6cb;
-      --accent: #c2410c;
-      --accent-text: #ffffff;
-      --link-bg: #fff4ec;
-      --focus: #2563eb;
+      --bg: #faf7f2; --card: #ffffff; --text: #1f1d1a; --muted: #6b655c; --line: #ddd6cb;
+      --accent: #c2410c; --accent-text: #ffffff; --link-bg: #fff4ec; --focus: #2563eb; --danger: #b91c1c;
     }
     @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1c1b1a;
-        --card: #272523;
-        --text: #f3efe9;
-        --muted: #b3ab9f;
-        --line: #403c37;
-        --accent: #fb923c;
-        --accent-text: #1c1b1a;
-        --link-bg: #33291f;
-        --focus: #93c5fd;
+      :root:not([data-theme="light"]) {
+        --bg: #1c1b1a; --card: #272523; --text: #f3efe9; --muted: #b3ab9f; --line: #403c37;
+        --accent: #fb923c; --accent-text: #1c1b1a; --link-bg: #33291f; --focus: #93c5fd; --danger: #f87171;
       }
     }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #1c1b1a; --card: #272523; --text: #f3efe9; --muted: #b3ab9f; --line: #403c37;
+      --accent: #fb923c; --accent-text: #1c1b1a; --link-bg: #33291f; --focus: #93c5fd; --danger: #f87171;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-size="large"] { font-size: 115%; }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; background: var(--bg); color: var(--text);
       font: 400 1.15rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
-    main { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1rem 1rem; }
-    h1 { font-size: 2rem; line-height: 1.15; margin: .5rem 0 .25rem; }
+    main, .panel-inner { max-width: 34rem; margin: 0 auto; padding: 1rem 1rem 1rem; }
+    h1 { font-size: 2rem; line-height: 1.15; margin: .25rem 0 .25rem; }
     .lede { color: var(--muted); margin: 0 0 1.25rem; }
     h2 { font-size: 1.3rem; margin: 0 0 .75rem; }
     section {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 1rem;
-      padding: 1.1rem;
-      margin-bottom: 1.25rem;
+      background: var(--card); border: 1px solid var(--line); border-radius: 1rem;
+      padding: 1.1rem; margin-bottom: 1.25rem;
     }
     label { display: block; font-weight: 600; margin: 0 0 .35rem; }
     .field { margin-bottom: 1rem; }
     select, input[type="text"] {
-      width: 100%;
-      min-height: 3.5rem;
-      font: inherit;
-      color: var(--text);
-      background: var(--bg);
-      border: 2px solid var(--line);
-      border-radius: .75rem;
-      padding: .6rem .9rem;
+      width: 100%; min-height: 3.5rem; font: inherit; color: var(--text); background: var(--bg);
+      border: 2px solid var(--line); border-radius: .75rem; padding: .6rem .9rem;
     }
     select {
-      appearance: none;
-      -webkit-appearance: none;
+      appearance: none; -webkit-appearance: none;
       background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
       background-position: calc(100% - 1.3rem) 50%, calc(100% - .9rem) 50%;
-      background-size: .4rem .4rem;
-      background-repeat: no-repeat;
-      padding-right: 2.5rem;
+      background-size: .4rem .4rem; background-repeat: no-repeat; padding-right: 2.5rem;
     }
     button {
-      width: 100%;
-      min-height: 3.75rem;
-      font: inherit;
-      font-weight: 700;
-      font-size: 1.25rem;
-      border: 0;
-      border-radius: .9rem;
-      background: var(--accent);
-      color: var(--accent-text);
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
+      font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      color: var(--text);
     }
-    button.secondary { background: transparent; color: var(--text); border: 2px solid var(--line); }
-    button:active { transform: scale(.98); }
+    .btn {
+      width: 100%; min-height: 3.75rem; font-weight: 700; font-size: 1.25rem; border: 0; border-radius: .9rem;
+      background: var(--accent); color: var(--accent-text);
+    }
+    .btn.secondary { background: transparent; color: var(--text); border: 2px solid var(--line); }
+    .btn.danger { background: transparent; color: var(--danger); border: 2px solid var(--danger); }
+    .btn:active, .tile:active, .topbtn:active { transform: scale(.98); }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .msg { color: var(--muted); margin: .75rem 0 0; min-height: 1.5em; }
     #results { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
     #results a {
       -webkit-tap-highlight-color: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: .5rem;
-      min-height: 3.5rem;
-      padding: .75rem 1rem;
-      background: var(--link-bg);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: .75rem;
-      font-weight: 600;
-      text-decoration: none;
+      display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+      min-height: 3.5rem; padding: .75rem 1rem; background: var(--link-bg); color: var(--text);
+      border: 1px solid var(--line); border-radius: .75rem; font-weight: 600; text-decoration: none;
     }
     #results a span { color: var(--muted); font-weight: 400; }
     .query { font-weight: 700; }
+
+    /* Top bar: small icon + label buttons, primary action stays in the page */
+    .topbar { display: flex; gap: .5rem; justify-content: flex-end; max-width: 34rem; margin: 0 auto; padding: .75rem 1rem 0; }
+    .topbtn {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
+      min-width: 4.25rem; min-height: 3.5rem; padding: .35rem .6rem; border-radius: .75rem;
+      background: var(--card); border: 1px solid var(--line); font-size: .85rem; font-weight: 600;
+    }
+    .topbtn svg, .tile svg { width: 1.5rem; height: 1.5rem; }
+    .topbtn.accent { color: var(--accent); }
+
+    /* Panels (Settings / More / sub-pages) */
+    .panel { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .panel-head { display: flex; align-items: center; gap: .75rem; margin: 0 0 1rem; }
+    .panel-head h2 { margin: 0; font-size: 1.5rem; }
+    .back {
+      display: inline-flex; align-items: center; gap: .35rem; min-height: 3.25rem; padding: .4rem .9rem .4rem .6rem;
+      border-radius: .75rem; background: var(--card); border: 1px solid var(--line); font-weight: 700;
+    }
+    .back svg { width: 1.4rem; height: 1.4rem; }
+    .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+    .tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
+      min-height: 6.25rem; padding: .75rem; border-radius: 1rem; background: var(--card);
+      border: 1px solid var(--line); font-weight: 700; text-align: center; text-decoration: none; color: var(--text);
+    }
+    .tile svg { width: 2rem; height: 2rem; color: var(--accent); }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+    .seg.two { grid-template-columns: repeat(2, 1fr); }
+    .seg button {
+      min-height: 3.25rem; border-radius: .7rem; border: 2px solid var(--line); background: var(--bg); font-weight: 600;
+    }
+    .seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--link-bg); color: var(--text); }
+    .prose p, .prose li { margin: 0 0 .6rem; }
+    .prose ol, .prose ul { padding-left: 1.3rem; margin: 0 0 .6rem; }
+    .prose a { color: var(--accent); font-weight: 600; }
+    .prose h3 { font-size: 1.1rem; margin: 1rem 0 .4rem; }
+    .small { font-size: .9rem; color: var(--muted); }
+
+    /* Update banner + confirm */
+    #update-banner {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 30;
+      width: min(32rem, calc(100% - 2rem)); display: flex; align-items: center; gap: .75rem;
+      padding: .6rem .6rem .6rem 1rem; background: var(--card); border: 2px solid var(--accent); border-radius: 1rem;
+      box-shadow: 0 6px 24px rgba(0,0,0,.25); font-weight: 600;
+    }
+    #update-banner span { flex: 1; }
+    #update-banner .btn { width: auto; min-height: 3rem; padding: 0 1rem; font-size: 1rem; }
+    #update-banner .x { min-width: 3rem; min-height: 3rem; border: 0; background: transparent; font-size: 1.4rem; color: var(--muted); }
+    dialog {
+      border: 1px solid var(--line); border-radius: 1rem; background: var(--card); color: var(--text);
+      padding: 1.25rem; width: min(26rem, calc(100% - 2rem));
+    }
+    dialog::backdrop { background: rgba(0,0,0,.5); }
+    dialog .row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+
     footer { text-align: center; color: var(--muted); font-size: .9rem; padding: .5rem 1rem 2rem; }
     footer p { margin: .25rem 0; }
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></symbol>
+    <symbol id="i-credits" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-support" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><path d="M6 1v3M10 1v3M14 1v3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+  </defs>
+</svg>
+
+<div class="topbar">
+  <button id="install-btn" class="topbtn accent" type="button" hidden><svg><use href="#i-install"/></svg>Install</button>
+  <button class="topbtn" type="button" data-open="settings"><svg><use href="#i-gear"/></svg>Settings</button>
+  <button class="topbtn" type="button" data-open="more"><svg><use href="#i-more"/></svg>More</button>
+</div>
+
 <main>
   <h1>What's For Dinner?</h1>
   <p class="lede">Pick what you've got. We'll find you a dinner.</p>
@@ -169,7 +214,7 @@
         <option>sweetcorn</option>
       </select>
     </div>
-    <button id="find" type="button">Find recipes</button>
+    <button id="find" type="button" class="btn">Find recipes</button>
     <p id="find-msg" class="msg" aria-live="polite"></p>
     <ul id="results" hidden></ul>
   </section>
@@ -180,17 +225,230 @@
       <label for="missing">What are you missing?</label>
       <input id="missing" type="text" placeholder="e.g. peppers" autocomplete="off" enterkeyhint="go">
     </div>
-    <button id="shop" type="button" class="secondary">Find nearest supermarket</button>
+    <button id="shop" type="button" class="btn secondary">Find nearest supermarket</button>
     <p id="shop-msg" class="msg" aria-live="polite"></p>
   </section>
 </main>
 
 <footer>
   <p>Idea by [FRIEND'S NAME]</p>
-  <p>v0.1.0</p>
+  <p id="version-label"></p>
 </footer>
 
+<!-- Settings -->
+<div class="panel" id="panel-settings" hidden role="dialog" aria-modal="true" aria-labelledby="settings-h">
+  <div class="panel-inner">
+    <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="settings-h">Settings</h2></div>
+    <section>
+      <h2>Theme</h2>
+      <div class="seg" id="set-theme">
+        <button type="button" data-value="auto">Auto</button>
+        <button type="button" data-value="light">Light</button>
+        <button type="button" data-value="dark">Dark</button>
+      </div>
+    </section>
+    <section>
+      <h2>Text size</h2>
+      <div class="seg two" id="set-size">
+        <button type="button" data-value="normal">Normal</button>
+        <button type="button" data-value="large">Large</button>
+      </div>
+    </section>
+    <section>
+      <h2>Saved data</h2>
+      <p class="small">The app remembers your last picks and settings on this device only.</p>
+      <button type="button" class="btn danger" id="reset-btn">Reset saved data</button>
+    </section>
+  </div>
+</div>
+
+<!-- More -->
+<div class="panel" id="panel-more" hidden role="dialog" aria-modal="true" aria-labelledby="more-h">
+  <div class="panel-inner">
+    <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="more-h">More</h2></div>
+    <div class="tiles">
+      <button class="tile" type="button" data-open="howto"><svg><use href="#i-book"/></svg>How to Use</button>
+      <button class="tile" type="button" data-open="whatsnew"><svg><use href="#i-new"/></svg>What's New</button>
+      <button class="tile" type="button" data-open="credits"><svg><use href="#i-credits"/></svg>Credits</button>
+      <a class="tile" id="review-link" href="mailto:hello@kralnugames.com?subject=What%27s%20For%20Dinner%20feedback"><svg><use href="#i-review"/></svg>Review</a>
+      <button class="tile" type="button" data-open="support"><svg><use href="#i-support"/></svg>Support</button>
+      <button class="tile" type="button" id="latest-btn"><svg><use href="#i-refresh"/></svg>Get Latest Version</button>
+    </div>
+    <p class="small" style="text-align:center;margin-top:1.25rem" id="more-version"></p>
+  </div>
+</div>
+
+<!-- How to Use -->
+<div class="panel" id="panel-howto" hidden role="dialog" aria-modal="true" aria-labelledby="howto-h">
+  <div class="panel-inner">
+    <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="howto-h">How to Use</h2></div>
+    <section class="prose">
+      <ol>
+        <li><strong>Pick what you've got.</strong> Choose a main, a carb and a veg. Leave any on "None / anything" if you don't have one.</li>
+        <li><strong>Tap Find recipes.</strong> You get four links, each a recipe search on a different food site with your ingredients already filled in.</li>
+        <li><strong>Tap a site.</strong> It opens in a new tab. Pick a dinner you fancy.</li>
+        <li><strong>Short of something?</strong> Type what's missing as a reminder and tap Find nearest supermarket. If you allow location, the map opens near you.</li>
+      </ol>
+      <p class="small">Forget herbs and spices: just pick the main things. The app works offline, but the recipe sites and maps need a connection.</p>
+    </section>
+  </div>
+</div>
+
+<!-- What's New -->
+<div class="panel" id="panel-whatsnew" hidden role="dialog" aria-modal="true" aria-labelledby="whatsnew-h">
+  <div class="panel-inner">
+    <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="whatsnew-h">What's New</h2></div>
+    <section class="prose">
+      <h3>v0.2.0</h3>
+      <ul>
+        <li>Settings: theme (auto, light, dark), larger text, reset saved data.</li>
+        <li>More menu with How to Use, What's New, Credits, Review and Support.</li>
+        <li>Remembers your last picks.</li>
+        <li>Install button, and a banner when a new version is out.</li>
+      </ul>
+      <h3>v0.1.0</h3>
+      <ul>
+        <li>First release: pick up to three ingredients, get recipe searches on four food sites, find your nearest supermarket.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<!-- Credits -->
+<div class="panel" id="panel-credits" hidden role="dialog" aria-modal="true" aria-labelledby="credits-h">
+  <div class="panel-inner">
+    <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="credits-h">Credits</h2></div>
+    <section class="prose">
+      <p><strong>Idea by [FRIEND'S NAME].</strong></p>
+      <p>Built with Claude, an AI by Anthropic.</p>
+      <h3>Kralnu Games</h3>
+      <p><a href="https://kralnugames.com" target="_blank" rel="noopener">kralnugames.com</a><br>
+         <a href="mailto:hello@kralnugames.com">hello@kralnugames.com</a></p>
+      <h3>Recipe sites</h3>
+      <p class="small">Recipes come from BBC Good Food, Allrecipes, Jamie Oliver and Tesco Real Food. This app just links to their own search pages and isn't connected to any of them. Maps by Google Maps.</p>
+      <p class="small">No third-party fonts, images or music are used. Free, no ads.</p>
+    </section>
+  </div>
+</div>
+
+<!-- Support -->
+<div class="panel" id="panel-support" hidden role="dialog" aria-modal="true" aria-labelledby="support-h">
+  <div class="panel-inner">
+    <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="support-h">Support</h2></div>
+    <section class="prose">
+      <p>Finding it handy? You can support Kralnu Games on Ko-fi.</p>
+      <a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://ko-fi.com/kralnu90" target="_blank" rel="noopener">Open Ko-fi</a>
+    </section>
+  </div>
+</div>
+
+<!-- iOS install tip -->
+<div class="panel" id="panel-iostip" hidden role="dialog" aria-modal="true" aria-labelledby="iostip-h">
+  <div class="panel-inner">
+    <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="iostip-h">Install</h2></div>
+    <section class="prose">
+      <ol>
+        <li>Tap the <strong>Share</strong> button in Safari (the square with an arrow).</li>
+        <li>Choose <strong>Add to Home Screen</strong>.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+<div id="update-banner" hidden role="status">
+  <span>A new version is available</span>
+  <button type="button" class="btn" id="update-btn">Update</button>
+  <button type="button" class="x" id="update-x" aria-label="Dismiss">×</button>
+</div>
+
+<dialog id="confirm-reset">
+  <h2>Reset saved data?</h2>
+  <p>This clears your saved picks and settings on this device.</p>
+  <div class="row">
+    <button type="button" class="btn secondary" id="reset-no">Cancel</button>
+    <button type="button" class="btn danger" id="reset-yes">Reset</button>
+  </div>
+</dialog>
+
 <script>
+  var VERSION = '0.2.0';
+  var STORE_KEY = 'wfd.v1';
+
+  function $(id) { return document.getElementById(id); }
+  $('version-label').textContent = 'v' + VERSION;
+  $('more-version').textContent = 'What’s For Dinner? v' + VERSION;
+
+  // ---------- Saving ----------
+  var state = { theme: 'auto', size: 'normal', main: '', carb: '', veg: '', missing: '' };
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) { var s = JSON.parse(raw); for (var k in state) if (typeof s[k] === 'string') state[k] = s[k]; }
+    } catch (e) {}
+  }
+  function save() {
+    state.main = $('main').value; state.carb = $('carb').value; state.veg = $('veg').value; state.missing = $('missing').value;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  load();
+  ['main', 'carb', 'veg'].forEach(function (id) {
+    var sel = $(id);
+    if ([].some.call(sel.options, function (o) { return o.value === state[id]; })) sel.value = state[id];
+    sel.addEventListener('change', save);
+  });
+  $('missing').value = state.missing;
+  $('missing').addEventListener('input', save);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
+  window.addEventListener('pagehide', save);
+
+  // ---------- Settings ----------
+  function applySettings() {
+    var root = document.documentElement;
+    if (state.theme === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', state.theme);
+    root.setAttribute('data-size', state.size);
+    [['set-theme', state.theme], ['set-size', state.size]].forEach(function (p) {
+      [].forEach.call($(p[0]).querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.value === p[1])); });
+    });
+  }
+  applySettings();
+  $('set-theme').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.theme = b.dataset.value; applySettings(); save(); });
+  $('set-size').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.size = b.dataset.value; applySettings(); save(); });
+  $('reset-btn').addEventListener('click', function () { $('confirm-reset').showModal(); });
+  $('reset-no').addEventListener('click', function () { $('confirm-reset').close(); });
+  $('reset-yes').addEventListener('click', function () {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = { theme: 'auto', size: 'normal', main: '', carb: '', veg: '', missing: '' };
+    ['main', 'carb', 'veg', 'missing'].forEach(function (id) { $(id).value = ''; });
+    $('results').hidden = true; $('find-msg').textContent = ''; $('shop-msg').textContent = '';
+    applySettings();
+    $('confirm-reset').close();
+  });
+
+  // ---------- Panels ----------
+  var stack = [];
+  var lastFocus = [];
+  function openPanel(name) {
+    var p = $('panel-' + name); if (!p) return;
+    lastFocus.push(document.activeElement);
+    if (stack.length) $('panel-' + stack[stack.length - 1]).hidden = true;
+    stack.push(name); p.hidden = false; p.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    p.querySelector('[data-back]').focus();
+  }
+  function closePanel() {
+    var name = stack.pop(); if (!name) return;
+    $('panel-' + name).hidden = true;
+    if (stack.length) $('panel-' + stack[stack.length - 1]).hidden = false;
+    else document.body.style.overflow = '';
+    var f = lastFocus.pop(); if (f && f.focus) f.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-open]'); if (o) { openPanel(o.dataset.open); return; }
+    if (e.target.closest('[data-back]')) closePanel();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && stack.length && !$('confirm-reset').open) closePanel(); });
+
+  // ---------- Recipes ----------
   // Search URL formats for each site. Each takes the query string as typed words.
   var SITES = [
     { name: 'BBC Good Food',   url: function (q) { return 'https://www.bbcgoodfood.com/search?q=' + enc(q); } },
@@ -198,57 +456,39 @@
     { name: 'Jamie Oliver',    url: function (q) { return 'https://www.jamieoliver.com/search/?s=' + enc(q); } },
     { name: 'Tesco Real Food', url: function (q) { return 'https://realfood.tesco.com/search.html?search=' + enc(q); } }
   ];
-
   function enc(q) { return encodeURIComponent(q).replace(/%20/g, '+'); }
-  function $(id) { return document.getElementById(id); }
-
   function buildQuery() {
-    return ['main', 'carb', 'veg']
-      .map(function (id) { return $(id).value.trim(); })
-      .filter(Boolean)
-      .join(' ');
+    return ['main', 'carb', 'veg'].map(function (id) { return $(id).value.trim(); }).filter(Boolean).join(' ');
   }
-
   $('find').addEventListener('click', function () {
     var q = buildQuery();
     var list = $('results');
     list.innerHTML = '';
-    if (!q) {
-      list.hidden = true;
-      $('find-msg').textContent = 'Pick at least one thing first.';
-      return;
-    }
+    save();
+    if (!q) { list.hidden = true; $('find-msg').textContent = 'Pick at least one thing first.'; return; }
     $('find-msg').innerHTML = '';
-    var lead = document.createTextNode('Recipes with ');
     var strong = document.createElement('span');
-    strong.className = 'query';
-    strong.textContent = q;
-    $('find-msg').append(lead, strong, ':');
+    strong.className = 'query'; strong.textContent = q;
+    $('find-msg').append(document.createTextNode('Recipes with '), strong, ':');
     SITES.forEach(function (site) {
       var li = document.createElement('li');
       var a = document.createElement('a');
-      a.href = site.url(q);
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = site.name;
-      var hint = document.createElement('span');
-      hint.textContent = 'Open ↗';
-      a.appendChild(hint);
-      li.appendChild(a);
-      list.appendChild(li);
+      a.href = site.url(q); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = site.name;
+      var hint = document.createElement('span'); hint.textContent = 'Open ↗';
+      a.appendChild(hint); li.appendChild(a); list.appendChild(li);
     });
     list.hidden = false;
     list.querySelector('a').focus({ preventScroll: true });
     list.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
-  // Nearest supermarket: Google Maps search, centred on the user's location if they allow it.
+  // ---------- Nearest supermarket ----------
   var MAPS_FALLBACK = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('supermarket near me');
   function mapsNear(lat, lng) {
     return 'https://www.google.com/maps/search/supermarket/@' + lat.toFixed(5) + ',' + lng.toFixed(5) + ',15z';
   }
-
   $('shop').addEventListener('click', function () {
+    save();
     var missing = $('missing').value.trim();
     var note = missing ? 'Don’t forget: ' + missing + '. ' : '';
     // Open the tab now, inside the tap, so pop-up blockers allow it; point it at the map once we know where we are.
@@ -256,8 +496,7 @@
     if (win) { try { win.opener = null; } catch (e) {} }
     function go(url, msg) {
       $('shop-msg').textContent = note + msg;
-      if (win && !win.closed) { win.location.href = url; }
-      else { window.location.href = url; }
+      if (win && !win.closed) win.location.href = url; else window.location.href = url;
     }
     if (!('geolocation' in navigator)) { go(MAPS_FALLBACK, 'Opening maps…'); return; }
     $('shop-msg').textContent = note + 'Finding where you are…';
@@ -273,10 +512,52 @@
       go(MAPS_FALLBACK, 'No location, so opening a plain maps search.');
     }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 300000 });
   });
+  $('missing').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('shop').click(); } });
 
-  $('missing').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); $('shop').click(); }
+  // ---------- Install ----------
+  var deferredPrompt = null;
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS && !isStandalone) $('install-btn').hidden = false;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferredPrompt = e;
+    if (!isStandalone) $('install-btn').hidden = false;
   });
+  window.addEventListener('appinstalled', function () { deferredPrompt = null; $('install-btn').hidden = true; });
+  $('install-btn').addEventListener('click', function () {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function (c) { if (c.outcome === 'accepted') $('install-btn').hidden = true; deferredPrompt = null; });
+    } else if (isIOS) {
+      openPanel('iostip');
+    }
+  });
+
+  // ---------- Versioning and updates ----------
+  function newer(a, b) { // is a newer than b?
+    var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+    for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
+    return false;
+  }
+  function getLatest() {
+    var jobs = [];
+    if ('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+    if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    Promise.all(jobs).catch(function () {}).then(function () {
+      var u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString());
+    });
+  }
+  $('latest-btn').addEventListener('click', getLatest);
+  $('update-btn').addEventListener('click', getLatest);
+  $('update-x').addEventListener('click', function () { $('update-banner').hidden = true; });
+  if (navigator.onLine) {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.version && newer(j.version, VERSION)) $('update-banner').hidden = false; })
+      .catch(function () {});
+  }
+  // Tidy the ?v= cache-buster out of the address bar after a forced update.
+  if (location.search.indexOf('v=') !== -1) history.replaceState(null, '', location.pathname);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });

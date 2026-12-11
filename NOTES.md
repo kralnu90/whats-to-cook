@@ -1,0 +1,44 @@
+# NOTES: What's For Dinner? (handover)
+
+Live: https://kralnu90.github.io/whats-to-cook/ (GitHub Pages, `main`, root)
+Current version: **v0.2.0**
+
+## What it is
+Recipe finder for when you've got not much in. Three dropdowns (main / carb / veg & extras, each with "None / anything"),
+"Find recipes" shows links to recipe searches on four sites, "Short of something?" opens Google Maps for the nearest supermarket.
+It's a friend's idea: the credit line reads "Idea by [FRIEND'S NAME]" (placeholder, in the footer, Credits and README). Kris is
+deliberately **not** credited in this one.
+
+## Files
+- `index.html`: the whole app (HTML, CSS, JS). `VERSION` constant near the top of the script.
+- `version.json`: server-side version, compared on launch to show the update banner.
+- `sw.js`: network-first service worker, cache name `wfd-v<version>`; never caches `version.json`.
+- `manifest.json`, `icons/`: PWA install.
+
+## Kralnu Standard: how it maps onto a non-game app
+- Main screen is the finder itself (Find recipes is the primary, biggest button). No splash or Play button, since there's no game to start.
+- Top bar: Install (only when installable / iOS tip), Settings, More.
+- More panel (tile grid): How to Use, What's New, Credits, Review (mailto hello@kralnugames.com), Support (Ko-fi), Get Latest Version.
+- Settings: Theme (auto / light / dark), Text size, Reset saved data (with confirm). No music/SFX: the app has no audio.
+  No control options: nothing to control beyond taps.
+- Saving: localStorage key `wfd.v1` (picks, missing item, settings), saved on change, on visibility hidden and pagehide.
+- Not applicable: pause menu, K-Buks, kids rules.
+
+## Recipe search URL formats
+- BBC Good Food `https://www.bbcgoodfood.com/search?q=…`
+- Allrecipes `https://www.allrecipes.com/search?q=…`
+- Jamie Oliver `https://www.jamieoliver.com/search/?s=…`
+- Tesco Real Food `https://realfood.tesco.com/search.html?search=…`
+
+## Known limits / to check
+- The recipe URL formats were checked against how other public projects use them, **not** by loading the live sites
+  (the build sandbox can't reach them). Tap each link on a real phone to confirm. Tesco is the most likely to need a tweak
+  (one project used `search-field=` instead of `search=`).
+- The live Pages site couldn't be loaded from the build sandbox either; GitHub reported the deploy succeeded, and the
+  same files were tested locally under a `/whats-to-cook/` path.
+- Release checklist step "post a news update on the hub" not done: the hub repo isn't in this session.
+- Fill in the friend's name (search for `[FRIEND'S NAME]`).
+
+## Session log
+- 2026-12-11: v0.1.0 MVP built and pushed. v0.2.0 brought it up to the Kralnu Standard (Settings, More panel, What's New,
+  Credits, Review, Support, Install, update banner, version.json, saving, NOTES.md) and added the live link to the README.

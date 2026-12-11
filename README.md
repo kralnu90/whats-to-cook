@@ -1,9 +1,15 @@
 # What's For Dinner?
 
+**▶ Open the app: https://kralnu90.github.io/whats-to-cook/**
+
 Pick the main things in your fridge, tap one button, and get recipe searches on BBC Good Food, Allrecipes, Jamie Oliver and Tesco Real Food. Short of something? One tap finds your nearest supermarket.
 
-Single-page PWA: `index.html`, `manifest.json`, `sw.js`. No backend, no accounts. Hosted on GitHub Pages.
+Works on any phone. Install it from the app's **Install** button (on iPhone: Share › Add to Home Screen) and it works offline.
 
-When releasing a change, bump the version in the footer of `index.html` and `VERSION` in `sw.js`.
+Idea by [FRIEND'S NAME]. Built with Claude, an AI by Anthropic. A [Kralnu Games](https://kralnugames.com) project. Free, no ads.
 
-Idea by [FRIEND'S NAME].
+## For developers
+
+Single-page PWA, no backend: `index.html`, `manifest.json`, `sw.js`, `version.json`. Hosted on GitHub Pages from `main`.
+
+Releasing a version: bump `VERSION` in `index.html`, `version.json` and the cache name in `sw.js` together, add a What's New entry, and update `NOTES.md`.

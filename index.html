@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>What's For Dinner?</title>
+  <meta name="description" content="Pick what's in the fridge, find a dinner.">
+  <meta name="theme-color" content="#1c1b1a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --text: #1f1d1a;
+      --muted: #6b655c;
+      --line: #ddd6cb;
+      --accent: #c2410c;
+      --accent-text: #ffffff;
+      --link-bg: #fff4ec;
+      --focus: #2563eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1b1a;
+        --card: #272523;
+        --text: #f3efe9;
+        --muted: #b3ab9f;
+        --line: #403c37;
+        --accent: #fb923c;
+        --accent-text: #1c1b1a;
+        --link-bg: #33291f;
+        --focus: #93c5fd;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 1.15rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    main { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1rem 1rem; }
+    h1 { font-size: 2rem; line-height: 1.15; margin: .5rem 0 .25rem; }
+    .lede { color: var(--muted); margin: 0 0 1.25rem; }
+    h2 { font-size: 1.3rem; margin: 0 0 .75rem; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+    label { display: block; font-weight: 600; margin: 0 0 .35rem; }
+    .field { margin-bottom: 1rem; }
+    select, input[type="text"] {
+      width: 100%;
+      min-height: 3.5rem;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 2px solid var(--line);
+      border-radius: .75rem;
+      padding: .6rem .9rem;
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+      background-position: calc(100% - 1.3rem) 50%, calc(100% - .9rem) 50%;
+      background-size: .4rem .4rem;
+      background-repeat: no-repeat;
+      padding-right: 2.5rem;
+    }
+    button {
+      width: 100%;
+      min-height: 3.75rem;
+      font: inherit;
+      font-weight: 700;
+      font-size: 1.25rem;
+      border: 0;
+      border-radius: .9rem;
+      background: var(--accent);
+      color: var(--accent-text);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button.secondary { background: transparent; color: var(--text); border: 2px solid var(--line); }
+    button:active { transform: scale(.98); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .msg { color: var(--muted); margin: .75rem 0 0; min-height: 1.5em; }
+    #results { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
+    #results a {
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      min-height: 3.5rem;
+      padding: .75rem 1rem;
+      background: var(--link-bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    #results a span { color: var(--muted); font-weight: 400; }
+    .query { font-weight: 700; }
+    footer { text-align: center; color: var(--muted); font-size: .9rem; padding: .5rem 1rem 2rem; }
+    footer p { margin: .25rem 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>What's For Dinner?</h1>
+  <p class="lede">Pick what you've got. We'll find you a dinner.</p>
+
+  <section aria-labelledby="pick-h">
+    <h2 id="pick-h">What's in the fridge?</h2>
+    <div class="field">
+      <label for="main">Main</label>
+      <select id="main">
+        <option value="">None / anything</option>
+        <option>chicken</option>
+        <option>beef mince</option>
+        <option>pork sausages</option>
+        <option>bacon</option>
+        <option>eggs</option>
+        <option>cheese</option>
+        <option>tinned tuna</option>
+        <option>beans</option>
+        <option>lentils</option>
+        <option>tofu</option>
+        <option>halloumi</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="carb">Carb</label>
+      <select id="carb">
+        <option value="">None / anything</option>
+        <option>rice</option>
+        <option>pasta</option>
+        <option>potatoes</option>
+        <option>bread</option>
+        <option>noodles</option>
+        <option>couscous</option>
+        <option>wraps</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="veg">Veg &amp; extras</label>
+      <select id="veg">
+        <option value="">None / anything</option>
+        <option>onion</option>
+        <option>peppers</option>
+        <option>mushrooms</option>
+        <option>carrots</option>
+        <option>frozen peas</option>
+        <option>tinned tomatoes</option>
+        <option>spinach</option>
+        <option>sweetcorn</option>
+      </select>
+    </div>
+    <button id="find" type="button">Find recipes</button>
+    <p id="find-msg" class="msg" aria-live="polite"></p>
+    <ul id="results" hidden></ul>
+  </section>
+
+  <section aria-labelledby="shop-h">
+    <h2 id="shop-h">Short of something?</h2>
+    <div class="field">
+      <label for="missing">What are you missing?</label>
+      <input id="missing" type="text" placeholder="e.g. peppers" autocomplete="off" enterkeyhint="go">
+    </div>
+    <button id="shop" type="button" class="secondary">Find nearest supermarket</button>
+    <p id="shop-msg" class="msg" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  <p>Idea by [FRIEND'S NAME]</p>
+  <p>v0.1.0</p>
+</footer>
+
+<script>
+  // Search URL formats for each site. Each takes the query string as typed words.
+  var SITES = [
+    { name: 'BBC Good Food',   url: function (q) { return 'https://www.bbcgoodfood.com/search?q=' + enc(q); } },
+    { name: 'Allrecipes',      url: function (q) { return 'https://www.allrecipes.com/search?q=' + enc(q); } },
+    { name: 'Jamie Oliver',    url: function (q) { return 'https://www.jamieoliver.com/search/?s=' + enc(q); } },
+    { name: 'Tesco Real Food', url: function (q) { return 'https://realfood.tesco.com/search.html?search=' + enc(q); } }
+  ];
+
+  function enc(q) { return encodeURIComponent(q).replace(/%20/g, '+'); }
+  function $(id) { return document.getElementById(id); }
+
+  function buildQuery() {
+    return ['main', 'carb', 'veg']
+      .map(function (id) { return $(id).value.trim(); })
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  $('find').addEventListener('click', function () {
+    var q = buildQuery();
+    var list = $('results');
+    list.innerHTML = '';
+    if (!q) {
+      list.hidden = true;
+      $('find-msg').textContent = 'Pick at least one thing first.';
+      return;
+    }
+    $('find-msg').innerHTML = '';
+    var lead = document.createTextNode('Recipes with ');
+    var strong = document.createElement('span');
+    strong.className = 'query';
+    strong.textContent = q;
+    $('find-msg').append(lead, strong, ':');
+    SITES.forEach(function (site) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = site.url(q);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = site.name;
+      var hint = document.createElement('span');
+      hint.textContent = 'Open ↗';
+      a.appendChild(hint);
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    list.hidden = false;
+    list.querySelector('a').focus({ preventScroll: true });
+    list.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  // Nearest supermarket: Google Maps search, centred on the user's location if they allow it.
+  var MAPS_FALLBACK = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('supermarket near me');
+  function mapsNear(lat, lng) {
+    return 'https://www.google.com/maps/search/supermarket/@' + lat.toFixed(5) + ',' + lng.toFixed(5) + ',15z';
+  }
+
+  $('shop').addEventListener('click', function () {
+    var missing = $('missing').value.trim();
+    var note = missing ? 'Don’t forget: ' + missing + '. ' : '';
+    // Open the tab now, inside the tap, so pop-up blockers allow it; point it at the map once we know where we are.
+    var win = window.open('about:blank', '_blank');
+    if (win) { try { win.opener = null; } catch (e) {} }
+    function go(url, msg) {
+      $('shop-msg').textContent = note + msg;
+      if (win && !win.closed) { win.location.href = url; }
+      else { window.location.href = url; }
+    }
+    if (!('geolocation' in navigator)) { go(MAPS_FALLBACK, 'Opening maps…'); return; }
+    $('shop-msg').textContent = note + 'Finding where you are…';
+    var done = false;
+    var timer = setTimeout(function () {
+      if (!done) { done = true; go(MAPS_FALLBACK, 'Location took too long, opening a plain maps search.'); }
+    }, 10000);
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      if (done) return; done = true; clearTimeout(timer);
+      go(mapsNear(pos.coords.latitude, pos.coords.longitude), 'Opening maps near you…');
+    }, function () {
+      if (done) return; done = true; clearTimeout(timer);
+      go(MAPS_FALLBACK, 'No location, so opening a plain maps search.');
+    }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 300000 });
+  });
+
+  $('missing').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('shop').click(); }
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });
+  }
+</script>
+</body>
+</html>

@@ -1,13 +1,13 @@
 # NOTES: What's For Dinner? (handover)
 
 Live: https://kralnugames.com/whats-to-cook/ (GitHub Pages, `main`, root; served on the kralnugames.com custom domain, the kralnu90.github.io address redirects here)
-Current version: **v0.2.0**
+Current version: **v0.2.1**
 
 ## What it is
 Recipe finder for when you've got not much in. Three dropdowns (main / carb / veg & extras, each with "None / anything"),
 "Find recipes" shows links to recipe searches on four sites, "Short of something?" opens Google Maps for the nearest supermarket.
-It's a friend's idea: the credit line reads "Idea by [FRIEND'S NAME]" (placeholder, in the footer, Credits and README). Kris is
-deliberately **not** credited in this one.
+Credits: idea by **Deepercuts** (Kris's friend), design and testing by **kralnu**. Footer reads "Idea by Deepercuts · Made by kralnu";
+Credits panel and README carry both. Use the alias "kralnu" here, not Kris's name.
 
 ## Files
 - `index.html`: the whole app (HTML, CSS, JS). `VERSION` constant near the top of the script.
@@ -36,9 +36,9 @@ deliberately **not** credited in this one.
   (one project used `search-field=` instead of `search=`).
 - Live site checked 2026-12-11: every file serves 200 and matches the repo; full browser test suite passed on the live URL.
 - Release checklist step "post a news update on the hub" not done: the hub repo isn't in this session.
-- Fill in the friend's name (search for `[FRIEND'S NAME]`).
 
 ## Session log
 - 2026-12-11: v0.1.0 MVP built and pushed. v0.2.0 brought it up to the Kralnu Standard (Settings, More panel, What's New,
   Credits, Review, Support, Install, update banner, version.json, saving, NOTES.md) and added the live link to the README.
   Live link moved to kralnugames.com (custom domain) and the live site tested.
+- 2026-12-11: v0.2.1 filled in the credits: Deepercuts (idea) and kralnu (design and testing).

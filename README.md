@@ -6,7 +6,7 @@ Pick the main things in your fridge, tap one button, and get recipe searches on 
 
 Works on any phone. Install it from the app's **Install** button (on iPhone: Share › Add to Home Screen) and it works offline.
 
-Idea by [FRIEND'S NAME]. Built with Claude, an AI by Anthropic. A [Kralnu Games](https://kralnugames.com) project. Free, no ads.
+Idea by Deepercuts. Design and testing by kralnu. Built with Claude, an AI by Anthropic. A [Kralnu Games](https://kralnugames.com) project. Free, no ads.
 
 ## For developers
 

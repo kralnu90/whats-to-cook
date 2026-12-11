@@ -1,7 +1,9 @@
 // Bump VERSION to push an update to installed copies.
-const VERSION = 'v0.3.0';
+const VERSION = 'v0.4.0';
 const CACHE = 'wfd-' + VERSION;
-const ASSETS = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
+const ASSETS = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
+  './ml/worker.js', './ml/ort.wasm.min.js', './ml/ort-wasm-simd-threaded.mjs', './ml/labels.json', './ml/text.bin'];
+// The big food spotter files (spotter.onnx, the .wasm) are downloaded on demand by the page into the 'wfd-ml-' cache.
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -10,7 +12,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.startsWith('wfd-ml-')).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -22,6 +24,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // version.json is how the app spots updates: never cache it.
   if (url.pathname.endsWith('/version.json')) return;
+  // The page manages the food spotter's big files itself.
+  if (url.pathname.endsWith('.onnx') || url.pathname.endsWith('.wasm')) return;
   e.respondWith(
     fetch(req)
       .then((res) => {

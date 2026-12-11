@@ -1,0 +1,262 @@
+{
+"scale": 50.0,
+"dim": 512,
+"labels": [
+{
+"name": "chicken",
+"slot": "main"
+},
+{
+"name": "beef mince",
+"slot": "main"
+},
+{
+"name": "pork sausages",
+"slot": "main"
+},
+{
+"name": "bacon",
+"slot": "main"
+},
+{
+"name": "eggs",
+"slot": "main"
+},
+{
+"name": "cheese",
+"slot": "main"
+},
+{
+"name": "tinned tuna",
+"slot": "main"
+},
+{
+"name": "beans",
+"slot": "main"
+},
+{
+"name": "lentils",
+"slot": "main"
+},
+{
+"name": "tofu",
+"slot": "main"
+},
+{
+"name": "halloumi",
+"slot": "main"
+},
+{
+"name": "rice",
+"slot": "carb"
+},
+{
+"name": "pasta",
+"slot": "carb"
+},
+{
+"name": "potatoes",
+"slot": "carb"
+},
+{
+"name": "bread",
+"slot": "carb"
+},
+{
+"name": "noodles",
+"slot": "carb"
+},
+{
+"name": "couscous",
+"slot": "carb"
+},
+{
+"name": "wraps",
+"slot": "carb"
+},
+{
+"name": "onion",
+"slot": "veg"
+},
+{
+"name": "peppers",
+"slot": "veg"
+},
+{
+"name": "mushrooms",
+"slot": "veg"
+},
+{
+"name": "carrots",
+"slot": "veg"
+},
+{
+"name": "frozen peas",
+"slot": "veg"
+},
+{
+"name": "tinned tomatoes",
+"slot": "veg"
+},
+{
+"name": "spinach",
+"slot": "veg"
+},
+{
+"name": "sweetcorn",
+"slot": "veg"
+},
+{
+"name": "broccoli",
+"slot": "extra"
+},
+{
+"name": "cauliflower",
+"slot": "extra"
+},
+{
+"name": "courgette",
+"slot": "extra"
+},
+{
+"name": "cucumber",
+"slot": "extra"
+},
+{
+"name": "tomatoes",
+"slot": "extra"
+},
+{
+"name": "garlic",
+"slot": "extra"
+},
+{
+"name": "lemon",
+"slot": "extra"
+},
+{
+"name": "cabbage",
+"slot": "extra"
+},
+{
+"name": "leeks",
+"slot": "extra"
+},
+{
+"name": "aubergine",
+"slot": "extra"
+},
+{
+"name": "avocado",
+"slot": "extra"
+},
+{
+"name": "chilli",
+"slot": "extra"
+},
+{
+"name": "ginger",
+"slot": "extra"
+},
+{
+"name": "milk",
+"slot": "extra"
+},
+{
+"name": "butter",
+"slot": "extra"
+},
+{
+"name": "yoghurt",
+"slot": "extra"
+},
+{
+"name": "cream",
+"slot": "extra"
+},
+{
+"name": "ham",
+"slot": "extra"
+},
+{
+"name": "salmon",
+"slot": "extra"
+},
+{
+"name": "prawns",
+"slot": "extra"
+},
+{
+"name": "chorizo",
+"slot": "extra"
+},
+{
+"name": "celery",
+"slot": "extra"
+},
+{
+"name": "sweet potato",
+"slot": "extra"
+},
+{
+"name": "green beans",
+"slot": "extra"
+},
+{
+"name": "an empty shelf",
+"slot": "none"
+},
+{
+"name": "the inside of a fridge",
+"slot": "none"
+},
+{
+"name": "a kitchen worktop",
+"slot": "none"
+},
+{
+"name": "a plate",
+"slot": "none"
+},
+{
+"name": "a plastic container",
+"slot": "none"
+},
+{
+"name": "a drinks bottle",
+"slot": "none"
+},
+{
+"name": "a jar of sauce",
+"slot": "none"
+},
+{
+"name": "apples",
+"slot": "none"
+},
+{
+"name": "bananas",
+"slot": "none"
+},
+{
+"name": "oranges",
+"slot": "none"
+},
+{
+"name": "grapes",
+"slot": "none"
+},
+{
+"name": "strawberries",
+"slot": "none"
+},
+{
+"name": "a person",
+"slot": "none"
+},
+{
+"name": "a pet",
+"slot": "none"
+}
+]
+}

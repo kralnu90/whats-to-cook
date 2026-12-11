@@ -153,6 +153,26 @@
 
     footer { text-align: center; color: var(--muted); font-size: .9rem; padding: .5rem 1rem 2rem; }
     footer p { margin: .25rem 0; }
+    /* Food spotter */
+    .snap { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: 0 0 1rem; cursor: pointer; }
+    .snap svg { width: 1.6rem; height: 1.6rem; }
+    #snap-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    #spot { margin: -.25rem 0 1rem; padding: .9rem; border: 2px solid var(--line); border-radius: .75rem; }
+    #spot .row { display: flex; gap: .8rem; align-items: center; }
+    #spot img { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: .6rem; flex: none; background: var(--bg); }
+    #spot-status { margin: 0; font-weight: 600; }
+    #spot-status small { display: block; font-weight: 400; color: var(--muted); font-size: .9rem; }
+    progress { width: 100%; height: .9rem; margin-top: .6rem; accent-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    .chip {
+      min-height: 3rem; padding: .4rem 1rem; border-radius: 999px; border: 2px solid var(--accent);
+      background: var(--link-bg); font-weight: 700; font-size: 1.05rem;
+    }
+    .chip::before { content: "+ "; color: var(--accent); }
+    .chip[disabled] { border-color: var(--line); color: var(--muted); cursor: default; }
+    .chip[disabled]::before { content: "\2713  "; }
+    .spot-actions { display: flex; gap: .5rem; margin-top: .8rem; }
+    .spot-actions .btn { min-height: 3rem; font-size: 1rem; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -168,6 +188,7 @@
     <symbol id="i-credits" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></symbol>
     <symbol id="i-review" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
     <symbol id="i-support" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><path d="M6 1v3M10 1v3M14 1v3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
   </defs>
 </svg>
@@ -184,6 +205,19 @@
 
   <section aria-labelledby="pick-h">
     <h2 id="pick-h">What's in the fridge?</h2>
+    <label class="btn secondary snap" for="snap-input"><svg aria-hidden="true"><use href="#i-camera"/></svg>Snap your fridge</label>
+    <input id="snap-input" type="file" accept="image/*" aria-label="Take or choose a photo of your fridge">
+    <div id="spot" hidden>
+      <div class="row">
+        <img id="spot-img" alt="Your photo">
+        <p id="spot-status" aria-live="polite"></p>
+      </div>
+      <progress id="spot-progress" max="100" value="0" hidden></progress>
+      <div class="chips" id="spot-chips"></div>
+      <div class="spot-actions" id="spot-actions" hidden>
+        <button type="button" class="btn secondary" id="spot-close">Done</button>
+      </div>
+    </div>
     <div class="field">
       <label for="main">Main</label>
       <select id="main">
@@ -287,6 +321,11 @@
       <p class="small">The app remembers your last picks and settings on this device only.</p>
       <button type="button" class="btn danger" id="reset-btn">Reset saved data</button>
     </section>
+    <section id="spotter-settings">
+      <h2>Food spotter</h2>
+      <p class="small" id="spotter-info">Not downloaded. It downloads the first time you snap your fridge.</p>
+      <button type="button" class="btn secondary" id="spotter-remove" hidden>Remove food spotter</button>
+    </section>
   </div>
 </div>
 
@@ -314,6 +353,7 @@
       <ol>
         <li><strong>Pick what you've got.</strong> Choose a main, a carb and a veg. Leave any on "None / anything" if you don't have one. Not on the list? Choose "Type my own" at the bottom of a list and type it in.</li>
         <li><strong>Got anything else?</strong> Tap it to add up to 3 more ingredients of your own.</li>
+        <li><strong>Or snap your fridge.</strong> Take or choose a photo and the app suggests what it can see. Tap each suggestion that's right to add it. It's a helper, not perfect: check the picks before you search. It's best with a few things in good light, and it often misses plain packets and tins.</li>
         <li><strong>Tap Find recipes.</strong> You get four links, each a recipe search on a different food site with your ingredients already filled in.</li>
         <li><strong>Tap a site.</strong> It opens in a new tab. Pick a dinner you fancy.</li>
         <li><strong>Short of something?</strong> Type what's missing as a reminder and tap Find nearest supermarket. If you allow location, the map opens near you.</li>
@@ -328,6 +368,12 @@
   <div class="panel-inner">
     <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="whatsnew-h">What's New</h2></div>
     <section class="prose">
+      <h3>v0.4.0</h3>
+      <ul>
+        <li>Snap your fridge: take or choose a photo and the app suggests ingredients it can see. Tap to add them.</li>
+        <li>It all happens on your phone: the photo is never uploaded. The food spotter is a one-off 41&nbsp;MB download, then works offline.</li>
+        <li>Settings: remove the food spotter to free up space.</li>
+      </ul>
       <h3>v0.3.0</h3>
       <ul>
         <li>"Type my own" at the bottom of each list, for ingredients that aren't on it.</li>
@@ -365,6 +411,8 @@
          <a href="mailto:hello@kralnugames.com">hello@kralnugames.com</a></p>
       <h3>Recipe sites</h3>
       <p class="small">Recipes come from BBC Good Food, Allrecipes, Jamie Oliver and Tesco Real Food. This app just links to their own search pages and isn't connected to any of them. Maps by Google Maps.</p>
+      <h3>Food spotter</h3>
+      <p class="small">TinyCLIP by Microsoft (MIT licence), cut down and compressed to run on phones. Runs with ONNX Runtime Web by Microsoft (MIT licence). Licence files are in the app's <code>ml</code> folder. Photos are checked on your phone and never uploaded.</p>
       <p class="small">No third-party fonts, images or music are used. Free, no ads.</p>
     </section>
   </div>
@@ -400,6 +448,15 @@
   <button type="button" class="x" id="update-x" aria-label="Dismiss">×</button>
 </div>
 
+<dialog id="confirm-spotter">
+  <h2>Download the food spotter?</h2>
+  <p>It's a one-off download of about 41&nbsp;MB, so Wi-Fi is best. After that it works offline. Your photos never leave your phone.</p>
+  <div class="row">
+    <button type="button" class="btn secondary" id="spotter-no">Not now</button>
+    <button type="button" class="btn" id="spotter-yes">Download</button>
+  </div>
+</dialog>
+
 <dialog id="confirm-reset">
   <h2>Reset saved data?</h2>
   <p>This clears your saved picks and settings on this device.</p>
@@ -410,7 +467,7 @@
 </dialog>
 
 <script>
-  var VERSION = '0.3.0';
+  var VERSION = '0.4.0';
   var STORE_KEY = 'wfd.v1';
 
   function $(id) { return document.getElementById(id); }
@@ -600,6 +657,240 @@
     }
   });
 
+  // ---------- Food spotter (on-device photo suggestions) ----------
+  var ML = {
+    cache: 'wfd-ml-1',                       // bump if spotter.onnx or the runtime changes
+    files: { model: 'ml/spotter.onnx', wasm: 'ml/ort-wasm-simd-threaded.wasm' },
+    sizes: { model: 26004989, wasm: 14848852 },
+    cutoff: 0.03, maxChips: 6
+  };
+  var spot = { worker: null, ready: null, labels: null, text: null, busy: false, results: [] };
+
+  function mlCache() { return window.caches ? caches.open(ML.cache) : Promise.reject(new Error('no cache')); }
+  function spotterCached() {
+    if (!window.caches) return Promise.resolve(false);
+    return caches.has(ML.cache).then(function (has) { return has ? mlCache() : null; }).then(function (c) {
+      if (!c) return false;
+      return Promise.all([c.match(ML.files.model), c.match(ML.files.wasm)]).then(function (r) { return !!(r[0] && r[1]); });
+    }).catch(function () { return false; });
+  }
+  function refreshSpotterSettings() {
+    spotterCached().then(function (yes) {
+      $('spotter-info').textContent = yes
+        ? 'Downloaded (about 41 MB). It works offline and your photos never leave your phone.'
+        : 'Not downloaded. It downloads the first time you snap your fridge.';
+      $('spotter-remove').hidden = !yes;
+    });
+  }
+  refreshSpotterSettings();
+  $('spotter-remove').addEventListener('click', function () {
+    if (spot.worker) { spot.worker.terminate(); spot.worker = null; spot.ready = null; }
+    (window.caches ? caches.delete(ML.cache) : Promise.resolve()).then(refreshSpotterSettings);
+  });
+
+  function setStatus(main, sub) {
+    var el = $('spot-status'); el.textContent = main;
+    if (sub) { var sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
+  }
+
+  // Download (with progress) into our own cache, or read it back from the cache.
+  function getFile(key, onBytes) {
+    var url = ML.files[key];
+    return mlCache().then(function (c) {
+      return c.match(url).then(function (hit) {
+        if (hit) return hit.arrayBuffer().then(function (b) { onBytes(b.byteLength); return b; });
+        return fetch(url, { cache: 'no-store' }).then(function (res) {
+          if (!res.ok) throw new Error('download failed (' + res.status + ')');
+          var reader = res.body && res.body.getReader ? res.body.getReader() : null;
+          var done = reader ? (function pump(parts, got) {
+            return reader.read().then(function (x) {
+              if (x.done) { var all = new Uint8Array(got), o = 0; parts.forEach(function (p) { all.set(p, o); o += p.length; }); return all.buffer; }
+              parts.push(x.value); onBytes(got + x.value.length); return pump(parts, got + x.value.length);
+            });
+          })([], 0) : res.arrayBuffer();
+          return done.then(function (buf) {
+            return c.put(url, new Response(buf.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch(function () {}).then(function () { return buf; });
+          });
+        });
+      });
+    }).catch(function (err) {
+      // No Cache Storage (e.g. private mode): fall back to a plain download.
+      if (err && err.message === 'no cache') return fetch(url).then(function (r) { return r.arrayBuffer(); });
+      throw err;
+    });
+  }
+
+  function loadSpotter() {
+    if (spot.ready) return spot.ready;
+    var got = { model: 0, wasm: 0 }, total = ML.sizes.model + ML.sizes.wasm;
+    var bar = $('spot-progress');
+    function tick(k) { return function (n) { got[k] = n; bar.value = Math.min(100, Math.round(100 * (got.model + got.wasm) / total)); }; }
+    spot.ready = Promise.all([
+      getFile('model', tick('model')),
+      getFile('wasm', tick('wasm')),
+      spot.labels ? Promise.resolve() : Promise.all([
+        fetch('ml/labels.json').then(function (r) { return r.json(); }),
+        fetch('ml/text.bin').then(function (r) { return r.arrayBuffer(); })
+      ]).then(function (x) { spot.labels = x[0]; spot.text = new Float32Array(x[1]); })
+    ]).then(function (bufs) {
+      refreshSpotterSettings();
+      setStatus('Getting the food spotter ready…');
+      return new Promise(function (resolve, reject) {
+        var w = new Worker('ml/worker.js');
+        w.onmessage = function (e) {
+          if (e.data.type === 'ready') { spot.worker = w; resolve(w); }
+          else if (e.data.type === 'error') reject(new Error(e.data.message));
+        };
+        w.onerror = function (e) { reject(new Error(e.message || 'worker failed')); };
+        w.postMessage({ type: 'init', model: bufs[0], wasm: bufs[1] }, [bufs[0], bufs[1]]);
+      });
+    });
+    spot.ready.catch(function () { spot.ready = null; });
+    return spot.ready;
+  }
+
+  // Up to 3 square crops along the long side, so tall fridge photos are seen top to bottom.
+  function decode(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(file); });
+    }
+    return new Promise(function (res, rej) {
+      var img = new Image(); img.onload = function () { res(img); }; img.onerror = rej; img.src = URL.createObjectURL(file);
+    });
+  }
+  function toPixels(img) {
+    var W = img.width, H = img.height, S = 224, sc = S / Math.min(W, H), w = Math.round(W * sc), h = Math.round(H * sc);
+    var n = Math.max(w, h) > S * 1.15 ? 3 : 1;
+    var cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    var cx = cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    var M = [0.48145466, 0.4578275, 0.40821073], SD = [0.26862954, 0.26130258, 0.27577711], plane = S * S;
+    var out = new Float32Array(n * 3 * plane);
+    for (var k = 0; k < n; k++) {
+      var f = n === 1 ? 0.5 : k / (n - 1);
+      var dx = w > h ? -Math.round((w - S) * f) : -Math.round((w - S) / 2);
+      var dy = h >= w ? -Math.round((h - S) * f) : -Math.round((h - S) / 2);
+      cx.clearRect(0, 0, S, S); cx.drawImage(img, dx, dy, w, h);
+      var px = cx.getImageData(0, 0, S, S).data, base = k * 3 * plane;
+      for (var i = 0; i < plane; i++) {
+        out[base + i] = (px[i * 4] / 255 - M[0]) / SD[0];
+        out[base + plane + i] = (px[i * 4 + 1] / 255 - M[1]) / SD[1];
+        out[base + 2 * plane + i] = (px[i * 4 + 2] / 255 - M[2]) / SD[2];
+      }
+    }
+    return { pixels: out, n: n };
+  }
+  function runModel(px) {
+    return new Promise(function (resolve, reject) {
+      var w = spot.worker;
+      w.onmessage = function (e) {
+        if (e.data.type === 'result') resolve(e.data); else if (e.data.type === 'error') reject(new Error(e.data.message));
+      };
+      w.postMessage({ type: 'run', pixels: px.pixels, n: px.n }, [px.pixels.buffer]);
+    });
+  }
+  // Compare each crop with every label; keep each label's best score across crops.
+  function rank(res) {
+    var L = spot.labels.labels, D = res.dim, T = spot.text, n = res.embeds.length / D, best = new Float32Array(L.length);
+    for (var c = 0; c < n; c++) {
+      var e = res.embeds.subarray(c * D, (c + 1) * D), norm = 0, j, d;
+      for (d = 0; d < D; d++) norm += e[d] * e[d];
+      norm = Math.sqrt(norm) || 1;
+      var z = new Float32Array(L.length), mx = -1e9, sum = 0;
+      for (j = 0; j < L.length; j++) { var dot = 0; for (d = 0; d < D; d++) dot += e[d] * T[j * D + d]; z[j] = spot.labels.scale * dot / norm; if (z[j] > mx) mx = z[j]; }
+      for (j = 0; j < L.length; j++) { z[j] = Math.exp(z[j] - mx); sum += z[j]; }
+      for (j = 0; j < L.length; j++) best[j] = Math.max(best[j], z[j] / sum);
+    }
+    return L.map(function (l, i) { return { name: l.name, slot: l.slot, p: best[i] }; })
+      .filter(function (x) { return x.slot !== 'none' && x.p >= ML.cutoff; })
+      .sort(function (a, b) { return b.p - a.p; })
+      .slice(0, ML.maxChips);
+  }
+
+  // Put a suggestion into its dropdown if that's free, otherwise into the first empty extra box.
+  function addIngredient(item) {
+    var name = item.name, lower = name.toLowerCase();
+    var already = SELECTS.concat(['extra1', 'extra2', 'extra3']).some(function (id) {
+      var v = $(id).value === '__own' ? $(id + '-own').value : $(id).value;
+      return v.trim().toLowerCase() === lower;
+    });
+    if (already) return 'have';
+    if (item.slot !== 'extra') {
+      var sel = $(item.slot), own = $(item.slot + '-own');
+      if (sel.value === '' || (sel.value === '__own' && !own.value.trim())) {
+        sel.value = name; syncOwn(item.slot, false); save(); return 'ok';
+      }
+    }
+    var slots = ['extra1', 'extra2', 'extra3'];
+    for (var i = 0; i < slots.length; i++) {
+      if (!$(slots[i]).value.trim()) { $(slots[i]).value = name; $('extras').open = true; save(); return 'ok'; }
+    }
+    return 'full';
+  }
+  function showChips(list) {
+    var box = $('spot-chips'); box.innerHTML = ''; spot.results = list;
+    list.forEach(function (item) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = item.name;
+      b.addEventListener('click', function () { chipTap(b, item); });
+      box.appendChild(b);
+    });
+    $('spot-actions').hidden = !list.length;
+  }
+  function chipTap(b, item) {
+    var r = addIngredient(item);
+    if (r === 'full') { setStatus('No room left', 'Clear a dropdown or an extra box, then tap again.'); return; }
+    b.disabled = true; b.setAttribute('aria-label', item.name + ', added');
+    var left = [].some.call($('spot-chips').querySelectorAll('.chip'), function (c) { return !c.disabled; });
+    setStatus(left ? 'Added ' + item.name + '.' : 'All added.', left ? 'Tap more, or hit Find recipes.' : 'Now hit Find recipes.');
+  }
+  $('spot-close').addEventListener('click', function () { $('spot').hidden = true; $('find').focus(); });
+
+  var pendingFile = null;
+  function analyse(file) {
+    spot.busy = true;
+    $('spot-chips').innerHTML = ''; $('spot-actions').hidden = true;
+    var bar = $('spot-progress');
+    spotterCached().then(function (cached) {
+      bar.hidden = cached; bar.value = 0;
+      setStatus(cached ? 'Getting ready…' : 'Downloading the food spotter…', cached ? '' : 'One-off, about 41 MB. Keep this page open.');
+      return Promise.all([loadSpotter(), decode(file)]);
+    }).then(function (x) {
+      bar.hidden = true;
+      setStatus('Looking at your photo…', 'This takes a few seconds.');
+      return runModel(toPixels(x[1]));
+    }).then(function (res) {
+      var list = rank(res);
+      showChips(list);
+      if (list.length) setStatus('I think I can see:', 'Tap to add. Check them: it isn’t always right.');
+      else setStatus('Couldn’t spot anything I know.', 'Try a closer photo of a few things in good light, or pick from the lists.');
+    }).catch(function (err) {
+      bar.hidden = true;
+      var offline = !navigator.onLine;
+      setStatus(offline ? 'You’re offline.' : 'Sorry, the food spotter didn’t work.',
+        offline ? 'Connect once to download the food spotter, then it works offline.' : 'Your phone may be short on memory. Pick from the lists instead.');
+      if (window.console) console.warn('Food spotter:', err);
+    }).then(function () { spot.busy = false; });
+  }
+  $('snap-input').addEventListener('change', function () {
+    var file = this.files && this.files[0]; this.value = '';
+    if (!file || spot.busy) return;
+    var img = $('spot-img'); if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(file);
+    $('spot').hidden = false; $('spot-chips').innerHTML = ''; $('spot-actions').hidden = true; $('spot-progress').hidden = true;
+    spotterCached().then(function (cached) {
+      if (cached || spot.ready) { analyse(file); return; }
+      pendingFile = file; setStatus('The food spotter needs a one-off download.');
+      $('confirm-spotter').showModal();
+    });
+  });
+  $('spotter-no').addEventListener('click', function () {
+    $('confirm-spotter').close(); pendingFile = null;
+    setStatus('No problem.', 'Pick from the lists, or snap again when you’re on Wi-Fi.');
+  });
+  $('spotter-yes').addEventListener('click', function () {
+    $('confirm-spotter').close(); var f = pendingFile; pendingFile = null; if (f) analyse(f);
+  });
+
   // ---------- Versioning and updates ----------
   function newer(a, b) { // is a newer than b?
     var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
@@ -609,7 +900,7 @@
   function getLatest() {
     var jobs = [];
     if ('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-    if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('wfd-ml-') !== 0; }).map(function (k) { return caches.delete(k); })); }));
     Promise.all(jobs).catch(function () {}).then(function () {
       var u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString());
     });

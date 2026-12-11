@@ -1,5 +1,5 @@
 // Bump VERSION to push an update to installed copies.
-const VERSION = 'v0.2.1';
+const VERSION = 'v0.3.0';
 const CACHE = 'wfd-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 

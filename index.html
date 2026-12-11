@@ -71,6 +71,20 @@
     .btn:active, .tile:active, .topbtn:active { transform: scale(.98); }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .msg { color: var(--muted); margin: .75rem 0 0; min-height: 1.5em; }
+    input.own { margin-top: .5rem; border-color: var(--accent); }
+    details.extras { margin: 0 0 1rem; border: 2px dashed var(--line); border-radius: .75rem; }
+    details.extras[open] { border-style: solid; }
+    details.extras summary {
+      list-style: none; cursor: pointer; min-height: 3.5rem; display: flex; align-items: center; justify-content: space-between;
+      gap: .5rem; padding: .6rem .9rem; font-weight: 600; -webkit-tap-highlight-color: transparent;
+    }
+    details.extras summary::-webkit-details-marker { display: none; }
+    details.extras summary::after { content: "+"; font-size: 1.6rem; line-height: 1; color: var(--accent); }
+    details.extras[open] summary::after { content: "\2212"; }
+    details.extras .sum { display: flex; flex-direction: column; }
+    details.extras .sum small { color: var(--muted); font-weight: 400; font-size: .95rem; }
+    .extras-body { padding: 0 .9rem .25rem; }
+    .extras-body .field { margin-bottom: .75rem; }
     #results { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
     #results a {
       -webkit-tap-highlight-color: transparent;
@@ -185,7 +199,9 @@
         <option>lentils</option>
         <option>tofu</option>
         <option>halloumi</option>
+        <option value="__own">✎ Type my own…</option>
       </select>
+      <input id="main-own" class="own" type="text" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="Type your main, e.g. salmon" aria-label="Your own main" hidden>
     </div>
     <div class="field">
       <label for="carb">Carb</label>
@@ -198,7 +214,9 @@
         <option>noodles</option>
         <option>couscous</option>
         <option>wraps</option>
+        <option value="__own">✎ Type my own…</option>
       </select>
+      <input id="carb-own" class="own" type="text" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="Type your carb, e.g. gnocchi" aria-label="Your own carb" hidden>
     </div>
     <div class="field">
       <label for="veg">Veg &amp; extras</label>
@@ -212,8 +230,18 @@
         <option>tinned tomatoes</option>
         <option>spinach</option>
         <option>sweetcorn</option>
+        <option value="__own">✎ Type my own…</option>
       </select>
+      <input id="veg-own" class="own" type="text" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="Type your veg or extra, e.g. courgette" aria-label="Your own veg or extra" hidden>
     </div>
+    <details class="extras" id="extras">
+      <summary><span class="sum"><b>Got anything else?</b><small>Add up to 3 more of your own</small></span></summary>
+      <div class="extras-body">
+        <div class="field"><label for="extra1">Extra 1</label><input id="extra1" class="extra" type="text" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="e.g. garlic"></div>
+        <div class="field"><label for="extra2">Extra 2</label><input id="extra2" class="extra" type="text" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="e.g. cream"></div>
+        <div class="field"><label for="extra3">Extra 3</label><input id="extra3" class="extra" type="text" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="e.g. chorizo"></div>
+      </div>
+    </details>
     <button id="find" type="button" class="btn">Find recipes</button>
     <p id="find-msg" class="msg" aria-live="polite"></p>
     <ul id="results" hidden></ul>
@@ -284,7 +312,8 @@
     <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="howto-h">How to Use</h2></div>
     <section class="prose">
       <ol>
-        <li><strong>Pick what you've got.</strong> Choose a main, a carb and a veg. Leave any on "None / anything" if you don't have one.</li>
+        <li><strong>Pick what you've got.</strong> Choose a main, a carb and a veg. Leave any on "None / anything" if you don't have one. Not on the list? Choose "Type my own" at the bottom of a list and type it in.</li>
+        <li><strong>Got anything else?</strong> Tap it to add up to 3 more ingredients of your own.</li>
         <li><strong>Tap Find recipes.</strong> You get four links, each a recipe search on a different food site with your ingredients already filled in.</li>
         <li><strong>Tap a site.</strong> It opens in a new tab. Pick a dinner you fancy.</li>
         <li><strong>Short of something?</strong> Type what's missing as a reminder and tap Find nearest supermarket. If you allow location, the map opens near you.</li>
@@ -299,6 +328,11 @@
   <div class="panel-inner">
     <div class="panel-head"><button class="back" type="button" data-back><svg><use href="#i-back"/></svg>Back</button><h2 id="whatsnew-h">What's New</h2></div>
     <section class="prose">
+      <h3>v0.3.0</h3>
+      <ul>
+        <li>"Type my own" at the bottom of each list, for ingredients that aren't on it.</li>
+        <li>"Got anything else?" adds up to 3 more ingredients of your own.</li>
+      </ul>
       <h3>v0.2.1</h3>
       <ul>
         <li>Credits now name Deepercuts (the idea) and kralnu (design and testing).</li>
@@ -376,7 +410,7 @@
 </dialog>
 
 <script>
-  var VERSION = '0.2.1';
+  var VERSION = '0.3.0';
   var STORE_KEY = 'wfd.v1';
 
   function $(id) { return document.getElementById(id); }
@@ -384,7 +418,14 @@
   $('more-version').textContent = 'What’s For Dinner? v' + VERSION;
 
   // ---------- Saving ----------
-  var state = { theme: 'auto', size: 'normal', main: '', carb: '', veg: '', missing: '' };
+  var SELECTS = ['main', 'carb', 'veg'];
+  var TEXTS = ['main-own', 'carb-own', 'veg-own', 'extra1', 'extra2', 'extra3', 'missing'];
+  function blankState() {
+    var s = { theme: 'auto', size: 'normal' };
+    SELECTS.concat(TEXTS).forEach(function (id) { s[id] = ''; });
+    return s;
+  }
+  var state = blankState();
   function load() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
@@ -392,17 +433,33 @@
     } catch (e) {}
   }
   function save() {
-    state.main = $('main').value; state.carb = $('carb').value; state.veg = $('veg').value; state.missing = $('missing').value;
+    SELECTS.concat(TEXTS).forEach(function (id) { state[id] = $(id).value; });
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
   }
   load();
-  ['main', 'carb', 'veg'].forEach(function (id) {
-    var sel = $(id);
-    if ([].some.call(sel.options, function (o) { return o.value === state[id]; })) sel.value = state[id];
-    sel.addEventListener('change', save);
+  // "Type my own" shows a text box under its dropdown.
+  function syncOwn(id, focus) {
+    var box = $(id + '-own'), on = $(id).value === '__own';
+    box.hidden = !on;
+    if (on && focus) box.focus();
+  }
+  function restoreInputs() {
+    SELECTS.forEach(function (id) {
+      var sel = $(id);
+      sel.value = [].some.call(sel.options, function (o) { return o.value === state[id]; }) ? state[id] : '';
+      syncOwn(id, false);
+    });
+    TEXTS.forEach(function (id) { $(id).value = state[id]; });
+    $('extras').open = !!(state.extra1 || state.extra2 || state.extra3);
+  }
+  restoreInputs();
+  SELECTS.forEach(function (id) {
+    $(id).addEventListener('change', function () { syncOwn(id, true); save(); });
   });
-  $('missing').value = state.missing;
-  $('missing').addEventListener('input', save);
+  TEXTS.forEach(function (id) {
+    $(id).addEventListener('input', save);
+    if (id !== 'missing') $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('find').click(); } });
+  });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
   window.addEventListener('pagehide', save);
 
@@ -422,8 +479,8 @@
   $('reset-no').addEventListener('click', function () { $('confirm-reset').close(); });
   $('reset-yes').addEventListener('click', function () {
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-    state = { theme: 'auto', size: 'normal', main: '', carb: '', veg: '', missing: '' };
-    ['main', 'carb', 'veg', 'missing'].forEach(function (id) { $(id).value = ''; });
+    state = blankState();
+    restoreInputs();
     $('results').hidden = true; $('find-msg').textContent = ''; $('shop-msg').textContent = '';
     applySettings();
     $('confirm-reset').close();
@@ -463,7 +520,12 @@
   ];
   function enc(q) { return encodeURIComponent(q).replace(/%20/g, '+'); }
   function buildQuery() {
-    return ['main', 'carb', 'veg'].map(function (id) { return $(id).value.trim(); }).filter(Boolean).join(' ');
+    var words = SELECTS.map(function (id) { return $(id).value === '__own' ? $(id + '-own').value : $(id).value; })
+      .concat(['extra1', 'extra2', 'extra3'].map(function (id) { return $(id).value; }));
+    var seen = {};
+    return words.map(function (w) { return w.replace(/\s+/g, ' ').trim(); })
+      .filter(function (w) { var k = w.toLowerCase(); if (!w || seen[k]) return false; seen[k] = true; return true; })
+      .join(' ');
   }
   $('find').addEventListener('click', function () {
     var q = buildQuery();

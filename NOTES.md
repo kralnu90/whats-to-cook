@@ -1,10 +1,11 @@
 # NOTES: What's For Dinner? (handover)
 
 Live: https://kralnugames.com/whats-to-cook/ (GitHub Pages, `main`, root; served on the kralnugames.com custom domain, the kralnu90.github.io address redirects here)
-Current version: **v0.2.1**
+Current version: **v0.3.0**
 
 ## What it is
-Recipe finder for when you've got not much in. Three dropdowns (main / carb / veg & extras, each with "None / anything"),
+Recipe finder for when you've got not much in. Three dropdowns (main / carb / veg & extras, each with "None / anything"
+and a "Type my own…" option at the bottom that shows a text box), plus a "Got anything else?" fold-out with 3 free-text extras.
 "Find recipes" shows links to recipe searches on four sites, "Short of something?" opens Google Maps for the nearest supermarket.
 Credits: idea by **Deepercuts** (Kris's friend), design and testing by **kralnu**. Footer reads "Idea by Deepercuts · Made by kralnu";
 Credits panel and README carry both. Use the alias "kralnu" here, not Kris's name.
@@ -21,7 +22,7 @@ Credits panel and README carry both. Use the alias "kralnu" here, not Kris's nam
 - More panel (tile grid): How to Use, What's New, Credits, Review (mailto hello@kralnugames.com), Support (Ko-fi), Get Latest Version.
 - Settings: Theme (auto / light / dark), Text size, Reset saved data (with confirm). No music/SFX: the app has no audio.
   No control options: nothing to control beyond taps.
-- Saving: localStorage key `wfd.v1` (picks, missing item, settings), saved on change, on visibility hidden and pagehide.
+- Saving: localStorage key `wfd.v1` (picks, own-entry boxes, 3 extras, missing item, settings; old v0.2.x saves still load), saved on change, on visibility hidden and pagehide.
 - Not applicable: pause menu, K-Buks, kids rules.
 
 ## Recipe search URL formats
@@ -42,3 +43,5 @@ Credits panel and README carry both. Use the alias "kralnu" here, not Kris's nam
   Credits, Review, Support, Install, update banner, version.json, saving, NOTES.md) and added the live link to the README.
   Live link moved to kralnugames.com (custom domain) and the live site tested.
 - 2026-12-11: v0.2.1 filled in the credits: Deepercuts (idea) and kralnu (design and testing).
+- 2026-12-11: v0.3.0 added "Type my own" to each dropdown and 3 extra manual ingredient boxes. Query drops blanks and
+  repeated words (case-insensitive), tidies spaces; each box is capped at 40 characters.
